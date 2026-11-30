@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
 
       # Node from .nvmrc, the npm cache, `npm ci --ignore-scripts`.
-      - uses: Bimmiest/shared-workflows/.github/actions/setup-node-project@6d9565a7d992fe10a1368249d3bdef47688a08c5 # v1.13.0
+      - uses: Bimmiest/shared-workflows/.github/actions/setup-node-project@2c0f8a03a07b393323e696315f0cebe4341aeba7 # v2.0.1
 
       - name: Mutation test
         # Fails below the floor (thresholds.break in stryker.config.mjs).
