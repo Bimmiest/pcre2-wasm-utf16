@@ -1,1 +1,7 @@
 * @Bimmiest
+/.claude/ @Bimmiest
+/.githooks/ @Bimmiest
+/scripts/check.mjs @Bimmiest
+/scripts/check-hook.mjs @Bimmiest
+/scripts/hooks-path.mjs @Bimmiest
+/scripts/checks/ @Bimmiest
