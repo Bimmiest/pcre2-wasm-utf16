@@ -44,8 +44,10 @@ The rules for dependencies. CONTRIBUTING.md has the summary.
 - **Pin each action to a commit SHA**, with the version in a comment after
   it. Dependabot reads the comment and updates the SHA and the comment
   together. The owner of a tag can move it while a job holds a checkout.
-- **A release of `shared-workflows` comes after the cooldown.** Dependabot
-  proposes a tag only when it is seven days old, at the next weekly run.
-  Thus a release can wait up to 14 days for its pull request. When a release
-  must come earlier, move all its pins by hand in one change, and do what
-  its CHANGELOG entry tells a consumer to do.
+- **The cooldown does not hold a release of `shared-workflows`**
+  (`cooldown.exclude`). Dependabot reads the form
+  `Bimmiest/shared-workflows/<path>@<sha> # vX.Y.Z`, and proposes a release at
+  the next weekly run, in a pull request of its own. With the cooldown, a
+  release waited up to 14 days, and a person moved the pins by hand first
+  ([#40](https://github.com/Bimmiest/pcre2-wasm-utf16/issues/40)). Before you
+  merge a major, do what its CHANGELOG entry tells a consumer to do.

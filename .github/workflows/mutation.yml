@@ -2,10 +2,12 @@ name: Mutation
 
 # Coverage says a line ran; it does not say a test would notice if the line
 # were wrong. Stryker answers that by changing src/ one small edit at a time
-# and checking that some test fails. The library is one file, so every run
-# mutates all of it. With the Vitest runner, a run took 4.5 minutes on four
-# cores (2026-10-25). It is not a required check, and it lives here, not in
-# ci.yml, so that a red run does not read as a broken build.
+# and checking that some test fails. The shared mutation.yml of
+# shared-workflows runs it, and its `score` job holds the score to the floor
+# in stryker.config.mjs in both directions: under the floor, or more than one
+# point above it, fails (repo-template ADR 0004). It is not a required check,
+# and it lives here, not in ci.yml, so that a red run does not read as a
+# broken build.
 on:
   schedule:
     # After ci.yml's weekly run, so the two do not share a queue.
@@ -28,24 +30,16 @@ concurrency:
 
 jobs:
   mutation:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # Node from .nvmrc, the npm cache, `npm ci --ignore-scripts`.
-      - uses: Bimmiest/shared-workflows/.github/actions/setup-node-project@2c0f8a03a07b393323e696315f0cebe4341aeba7 # v2.0.1
-
-      - name: Mutation test
-        # Fails below the floor (thresholds.break in stryker.config.mjs).
-        run: npm run test:mutation
-
-      - name: Upload mutation report
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mutation-report
-          path: reports/mutation/
-          retention-days: 14
+    uses: Bimmiest/shared-workflows/.github/workflows/mutation.yml@2c0f8a03a07b393323e696315f0cebe4341aeba7 # v2.0.1
+    # `actions: read` lets the workflow find its own commit in the record of
+    # the run, and take its scripts from that commit.
+    permissions:
+      contents: read
+      actions: read
+    with:
+      # The library is one file, and a full run took 4.5 minutes on four
+      # cores (2026-10-25). Thus a pull request runs the full run too: a
+      # change to the Vitest or Stryker config alone mutates no changed file,
+      # and must still prove that the run works.
+      full-run: true
+      timeout-minutes: 40

@@ -105,12 +105,15 @@ text for.
 
 `npm run test:mutation` runs [Stryker](https://stryker-mutator.io) with the
 Vitest runner. Stryker makes one small change to `src/index.ts` at a time,
-and checks that a test fails. `mutation.yml` runs it each week, and on a pull
-request that changes `src/`, the Vitest config or the Stryker config. It is
-not a required check.
+and checks that a test fails. `mutation.yml` calls the `mutation.yml` of
+shared-workflows each week, and on a pull request that changes `src/`, the
+Vitest config or the Stryker config. Each run is the full run, because the
+library is one file. It is not a required check.
 
-The run fails below the floor in `stryker.config.mjs`. The HTML report is an
-artifact of the run, for 14 days. The config has the last measurement.
+The `score` job fails below the floor in `stryker.config.mjs`. It also fails
+when the score is more than one point above the floor, and gives the floor
+to write. Then raise `thresholds.break` in the same change. The HTML report
+is an artifact of the run, for 14 days. The config has the last measurement.
 
 A mutant that survives is a missing test, or a mutant that no test can tell
 apart from the original. When the floor was set, each survivor was one of
