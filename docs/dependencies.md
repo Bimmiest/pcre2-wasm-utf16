@@ -38,7 +38,7 @@ The rules for dependencies. CONTRIBUTING.md has the summary.
   pull request when `.nvmrc` is not in the range of `engines`. The lower
   bound of `engines` can be on an older major than `.nvmrc`, because it
   gives the Node versions of the users. CI warns on a pull request, and
-  fails each month, when `.nvmrc` is behind the newest patch of its line, or
+  fails each week, when `.nvmrc` is behind the newest patch of its line, or
   when its line ends in fewer than 90 days. Move the major of `@types/node`
   with `.nvmrc`, not before it.
 - **Pin each action to a commit SHA**, with the version in a comment after
