@@ -17,7 +17,7 @@ Each CI job, what makes it fail, and where its rule is. CONTRIBUTING.md has the 
 | `Security` | A secret anywhere in the history, or a fixable CRITICAL or HIGH vulnerability or misconfiguration in the tree | `.gitleaks.toml`, `.trivyignore.yaml` |
 | `Scorecard` (weekly and on `main`) | Nothing. It reports the OpenSSF Scorecard checks, to the README badge and to code scanning | The repository settings and the workflows |
 | `Mutation` (weekly, and on a pull request that changes `src/`) | A mutation score below the floor in `stryker.config.mjs`, or more than one point above it. It is not a required check | [testing.md](testing.md) |
-| `Supply chain` (monthly, and on a pull request that changes `.nvmrc`) | A `.nvmrc` that is behind the newest patch of its Node line, or a Node line that ends in fewer than 90 days. On a pull request, it only gives a warning | `.nvmrc`, [dependencies.md](dependencies.md) |
+| `Supply chain` (weekly, and on a pull request that changes `.nvmrc`) | A `.nvmrc` that is behind the newest patch of its Node line, or a Node line that ends in fewer than 90 days. On a pull request, it only gives a warning | `.nvmrc`, [dependencies.md](dependencies.md) |
 | `Settings` (weekly) | A repository setting that differs from the checklist, or that the token cannot read. A failure opens an issue | `.repo-settings.json` |
 
 Each job can fail independently, on purpose: a new advisory must not hide the
