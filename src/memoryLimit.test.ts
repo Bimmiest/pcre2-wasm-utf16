@@ -27,6 +27,22 @@ test('an allocation past the limit fails as a no-memory RegexMatchError, and the
   re.free();
 });
 
+// The size of an allocation is 32 bits in the module: at 2^31 code units the
+// byte count passes 2^32 and wraps to a small one (#64).
+test('substitute() with an output of 2^31 code units or more fails as no memory', () => {
+  initSync(bytes);
+  const re = new Regex('a+');
+  // Groups, not literal text: PCRE2 counts a group in one step.
+  for (const copies of [32768, 32769, 65535]) {
+    assert.throws(
+      () => re.substitute('a'.repeat(65536), '$0'.repeat(copies)),
+      (error: unknown) => error instanceof RegexMatchError && error.code === -48,
+    );
+  }
+  assert.equal(re.substitute('a', 'b'), 'b');
+  re.free();
+});
+
 test('without a limit the module may grow to its maximum, so the same subject fits', () => {
   initSync(bytes);
   const re = new Regex('a+');

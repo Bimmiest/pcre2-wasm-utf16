@@ -243,7 +243,10 @@ function readUtf16(ptr: number, length: number): string {
 }
 
 function alloc(bytes: number): number {
-  const ptr = engine().pw_alloc(Math.max(bytes, 2));
+  // The module reads the size as 32 bits, so one of 4 GiB or more would wrap
+  // to a small block that the caller then writes past (#64). No allocation
+  // past the module's maximum can succeed, so it is refused here.
+  const ptr = bytes > MAX_MEMORY_BYTES ? 0 : engine().pw_alloc(Math.max(bytes, 2));
   if (!ptr) throw new RegexMatchError(errorMessage(PCRE2_ERROR_NOMEMORY), PCRE2_ERROR_NOMEMORY);
   return ptr;
 }
