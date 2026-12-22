@@ -66,7 +66,9 @@ test('failed replacements and version() leak nothing', () => {
   });
 });
 
-test('a subject that outgrows its buffer frees the old one', () => {
+// Stryker's instrumentation makes the copy loop slow enough to pass the 5 s
+// default, and a test that times out counts its mutant as killed (#70).
+test('a subject that outgrows its buffer frees the old one', { timeout: 30_000 }, () => {
   const re = new Regex('z');
   re.exec('x'.repeat(2000));
   const before = size();
