@@ -8,6 +8,10 @@ A release changes `Unreleased` to `x.y.z — YYYY-MM-DD`, and adds a new `Unrele
 
 ## Unreleased
 
+---
+
+## 0.2.1 — 2026-12-22
+
 ### Fixed
 
 - **`substitute()` throws when its output is too large** ([#64](https://github.com/Bimmiest/pcre2-wasm-utf16/issues/64)). An output of 2^31 UTF-16 code units or more made the size of the buffer wrap, and the call returned a wrong string. It now throws `RegexMatchError` with code -48, as each other allocation past the memory limit does.
