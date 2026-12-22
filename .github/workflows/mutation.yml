@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   mutation:
-    uses: Bimmiest/shared-workflows/.github/workflows/mutation.yml@2c0f8a03a07b393323e696315f0cebe4341aeba7 # v2.0.1
+    uses: Bimmiest/shared-workflows/.github/workflows/mutation.yml@202ebe665cbe42c558aa47f1486c5d32cb4624ae # v3.0.0
     # `actions: read` lets the workflow find its own commit in the record of
     # the run, and take its scripts from that commit.
     permissions:
