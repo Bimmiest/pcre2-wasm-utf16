@@ -60,6 +60,29 @@ give it its own file in `docs/`. Give the file a row in the index, `docs/README.
 review and no link check. Also, GitHub does not give a wiki to a private
 repository on the Free plan.
 
+## Citations of a decision
+
+A reader must find the record from the text alone. A number with no source
+sends the reader to a record that is not in the repository.
+
+| The record is in | In Markdown | In a comment or a configuration file |
+|---|---|---|
+| This repository | `ADR NNNN`, with a relative link | `See docs/adr/NNNN-title.md.` |
+| A different repository that the reader can open | `<source> ADR NNNN`, with the full URL at the first citation in each file | `<source> ADR NNNN` |
+| A private repository, and this one is public | No citation | No citation |
+
+- **`<source>` is the name of the repository,** or the name that a group of
+  repositories uses for its shared records.
+- **A public repository gives the rule and its reason in its own text.** If
+  the reason needs more than two sentences, write an ADR here. A private
+  repository can cite a public one, and not the reverse.
+- **An accepted ADR keeps its citations,** because it does not change.
+
+The docs check enforces this (`adrCitations` in `.docs-check.json`).
+`sources` lists each source that the repository cites, and `refused` lists
+each source that its readers cannot open. The check cannot find a number with
+no source that is also the number of a record here. Look for this in review.
+
 ## ASD-STE100
 
 **Write all documentation in ASD-STE100 Simplified Technical English**
