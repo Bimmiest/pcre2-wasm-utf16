@@ -5,14 +5,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { initSync, Regex, type Match } from './index.ts';
 
 initSync(readFileSync(new URL('../pcre2.wasm', import.meta.url)));
 
 const seed = Number(process.env['FC_SEED'] ?? 20260928);
 const numRuns = Number(process.env['FC_RUNS'] ?? 400);
-const expectProperty = (property: fc.IProperty<unknown>) => fc.assert(property, { seed, numRuns });
+const expectProperty = (property: fc.Property<unknown>) => fc.assert(property, { seed, numRuns });
 
 // ---------------------------------------------------------------------------
 // Subjects: a small alphabet, so generated patterns hit often. It has ASCII
@@ -158,8 +158,8 @@ function viaJs(src: string, flagLetters: string, s: string, start: number, withG
   return m && { index: m.index, text: m[0], groups: withGroups ? [...m] : null };
 }
 
-test('generated patterns match what JavaScript matches, where the two agree by design', () => {
-  expectProperty(
+test('generated patterns match what JavaScript matches, where the two agree by design', async () => {
+  await expectProperty(
     fc.property(pattern, flags, subject, fc.nat(), (p, f, s, pick) => {
       const starts = boundaries(s);
       const start = starts[pick % starts.length]!;
@@ -221,8 +221,8 @@ function assertWellFormed(m: Match, s: string) {
   }
 }
 
-test('every match is well formed: text is the span, and spans never split a character', () => {
-  expectProperty(
+test('every match is well formed: text is the span, and spans never split a character', async () => {
+  await expectProperty(
     fc.property(pcrePattern, pcreFlags, subject, (src, f, s) => {
       const re = new Regex(src, f);
       try {
@@ -243,8 +243,8 @@ test('every match is well formed: text is the span, and spans never split a char
   );
 });
 
-test('substitute() and replace() replace the same matches', () => {
-  expectProperty(
+test('substitute() and replace() replace the same matches', async () => {
+  await expectProperty(
     fc.property(
       pcrePattern,
       pcreFlags,
@@ -266,8 +266,8 @@ test('substitute() and replace() replace the same matches', () => {
   );
 });
 
-test('exec() from any offset finds the first match at or after it', () => {
-  expectProperty(
+test('exec() from any offset finds the first match at or after it', async () => {
+  await expectProperty(
     fc.property(pcrePattern, subject, fc.nat(), (src, s, pick) => {
       const start = pick % (s.length + 1);
       const re = new Regex(src);
@@ -285,11 +285,11 @@ test('exec() from any offset finds the first match at or after it', () => {
   );
 });
 
-test('a subject loaded for an earlier call never leaks into a later one', () => {
+test('a subject loaded for an earlier call never leaks into a later one', async () => {
   // The module keeps the last subject in wasm memory and reuses it when the
   // next call passes the same string. A different string, longer or shorter,
   // must be matched as itself.
-  expectProperty(
+  await expectProperty(
     fc.property(pattern, subject, subject, (p, s1, s2) => {
       const re = new Regex(p.src);
       try {
@@ -307,7 +307,7 @@ test('a subject loaded for an earlier call never leaks into a later one', () => 
   );
 });
 
-test('a lone surrogate is one character, matched as U+FFFD', () => {
+test('a lone surrogate is one character, matched as U+FFFD', async () => {
   const withLone = fc
     // Both ends of both surrogate ranges, their neighbours either side, and a
     // real U+FFFD.
@@ -315,7 +315,7 @@ test('a lone surrogate is one character, matched as U+FFFD', () => {
       maxLength: 12,
     })
     .map((cs) => cs.join(''));
-  expectProperty(
+  await expectProperty(
     fc.property(withLone, (s) => {
       const dot = new Regex('.', 's');
       const fffd = new Regex('\\x{FFFD}');
